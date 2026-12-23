@@ -1,0 +1,66 @@
+# Khotwa Training Center — Arabic RAG Chatbot (From Scratch)
+
+An end-to-end **Retrieval-Augmented Generation (RAG)** chatbot built from scratch in Google Colab without orchestration frameworks (no LangChain/LlamaIndex). It ingests Arabic PDF documents, indexes them in **Qdrant Cloud** using **BGE-M3** embeddings, and generates grounded Arabic answers with page citations using **Qwen3-4B-Instruct** (4-bit quantized) via a **Gradio** chat interface.
+
+---
+
+## Architecture & Pipeline
+
+1. **PDF Ingestion (`PyMuPDF`)**
+   - Uploads a PDF in Google Colab and extracts text page by page while preserving page numbers.
+2. **Text Cleaning & Chunking**
+   - Strips directional Unicode marks (`\u200f`, `\u200e`) and normalizes whitespace/newlines.
+   - Splits each page into overlapping word-based chunks (`chunk_size=100` words, `overlap=20` words) with `page_X_chunk_Y` IDs.
+3. **Multilingual Embeddings (`BAAI/bge-m3`)**
+   - Encodes chunks into 1024-dimensional normalized vectors on GPU/CPU using `sentence-transformers`.
+4. **Vector Store (`Qdrant Cloud`)**
+   - Creates a `khotwa_training_center` collection (`size=1024`, `Distance.COSINE`).
+   - Upserts chunk vectors with payload metadata (`chunk_id`, `page`, `text`, `source`).
+5. **LLM Generation (`Qwen/Qwen3-4B-Instruct-2507`)**
+   - Loads the model in 4-bit NF4 quantization (`bitsandbytes`) for T4 GPU compatibility.
+   - Uses a strict Arabic `SYSTEM_PROMPT` instructing the model to answer only from retrieved context, cite page numbers, avoid hallucinations, and resist prompt injection.
+6. **Interactive UI (`Gradio`)**
+   - `gr.ChatInterface` titled **"مساعد مركز خطوة الذكي"** with Arabic example questions and deduplicated page-level source citations with cosine similarity scores.
+
+---
+
+## Tech Stack
+
+| Component | Technology |
+| :--- | :--- |
+| **PDF Parsing** | `PyMuPDF` (`fitz`) |
+| **Embeddings** | `BAAI/bge-m3` via `sentence-transformers` |
+| **Vector Database** | `qdrant-client` (Qdrant Cloud) |
+| **LLM** | `Qwen/Qwen3-4B-Instruct-2507` (`transformers`, `accelerate`, `bitsandbytes`) |
+| **UI** | `gradio` |
+| **Runtime** | Google Colab (Tesla T4 GPU) |
+
+---
+
+## Prerequisites & Setup
+
+1. **Google Colab** with **T4 GPU** enabled (`Runtime -> Change runtime type -> T4 GPU`).
+2. **Qdrant Cloud** cluster URL and API key.
+3. Add the following keys to **Colab Secrets** (`userdata`):
+   - `QDRANT_URL`
+   - `QDRANT_API_KEY`
+
+---
+
+## How to Run
+
+1. Open [`RAG_Project_From_Scratch.ipynb`](./RAG_Project_From_Scratch.ipynb) in Google Colab.
+2. Run the cells sequentially:
+   - Install dependencies (`pymupdf`, `sentence-transformers`, `qdrant-client`, `transformers>=4.51.0`, `accelerate`, `bitsandbytes`, `gradio`).
+   - Upload your Arabic PDF guide when prompted.
+   - Generate embeddings and upsert them into Qdrant.
+   - Load `Qwen3-4B-Instruct-2507` and launch the Gradio chat interface (`share=True`).
+
+---
+
+## Roadmap / Potential Improvements
+
+- **Semantic / Recursive Chunking**: Split by paragraphs/sentences instead of fixed word counts to avoid cutting sentences mid-thought.
+- **Similarity Threshold & Reranking**: Add a minimum `score_threshold` in Qdrant queries and optional cross-encoder reranking (`bge-reranker-v2-m3`).
+- **Conversation Memory**: Pass `history` from `chat_fn` into `create_prompt` for multi-turn follow-up questions.
+- **Idempotent Upserts**: Use deterministic UUIDs/hashes for point IDs instead of sequential integers (`1..N`) to avoid overwriting chunks when indexing multiple PDFs.
