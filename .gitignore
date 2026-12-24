@@ -17,6 +17,9 @@ venv/
 # Jupyter / Colab
 .ipynb_checkpoints/
 
+# IDE
+.vscode/
+
 # Data / Models
 *.pdf
 *.bin

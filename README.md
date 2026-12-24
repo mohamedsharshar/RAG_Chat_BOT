@@ -16,11 +16,14 @@ An end-to-end **Retrieval-Augmented Generation (RAG)** chatbot built from scratc
 4. **Vector Store (`Qdrant Cloud`)**
    - Creates a `khotwa_training_center` collection (`size=1024`, `Distance.COSINE`).
    - Upserts chunk vectors with payload metadata (`chunk_id`, `page`, `text`, `source`).
-5. **LLM Generation (`Qwen/Qwen3-4B-Instruct-2507`)**
+5. **Conversation Memory & Question Rewriting**
+   - Extracts text cleanly from both modern Gradio block-formatted messages and legacy tuple history (`extract_message_text`, `format_history`).
+   - Rewrites follow-up questions into standalone queries using `Qwen3-4B-Instruct` (`rewrite_question_with_history`) before vector retrieval.
+6. **LLM Generation (`Qwen/Qwen3-4B-Instruct-2507`)**
    - Loads the model in 4-bit NF4 quantization (`bitsandbytes`) for T4 GPU compatibility.
    - Uses a strict Arabic `SYSTEM_PROMPT` instructing the model to answer only from retrieved context, cite page numbers, avoid hallucinations, and resist prompt injection.
-6. **Interactive UI (`Gradio`)**
-   - `gr.ChatInterface` titled **"مساعد مركز خطوة الذكي"** with Arabic example questions and deduplicated page-level source citations with cosine similarity scores.
+7. **Interactive UI (`Gradio`)**
+   - `gr.ChatInterface` titled **"مساعد مركز خطوة الذكي"** with context-aware follow-up handling and page-level source citations.
 
 ---
 
@@ -62,5 +65,4 @@ An end-to-end **Retrieval-Augmented Generation (RAG)** chatbot built from scratc
 
 - **Semantic / Recursive Chunking**: Split by paragraphs/sentences instead of fixed word counts to avoid cutting sentences mid-thought.
 - **Similarity Threshold & Reranking**: Add a minimum `score_threshold` in Qdrant queries and optional cross-encoder reranking (`bge-reranker-v2-m3`).
-- **Conversation Memory**: Pass `history` from `chat_fn` into `create_prompt` for multi-turn follow-up questions.
 - **Idempotent Upserts**: Use deterministic UUIDs/hashes for point IDs instead of sequential integers (`1..N`) to avoid overwriting chunks when indexing multiple PDFs.
