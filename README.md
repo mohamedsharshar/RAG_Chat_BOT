@@ -34,7 +34,7 @@ An end-to-end **Retrieval-Augmented Generation (RAG)** chatbot built from scratc
 | :--- | :--- |
 | **PDF Parsing** | `PyMuPDF` (`fitz`) |
 | **Embeddings** | `BAAI/bge-m3` via `sentence-transformers` |
-| **Vector Database** | `qdrant-client` (Qdrant Cloud) |
+| **Vector Database & Search** | `qdrant-client` (Qdrant Cloud: Dense Cosine + BM25 Full-Text + RRF Fusion) |
 | **LLM** | `Qwen/Qwen3-4B-Instruct-2507` (`transformers`, `accelerate`, `bitsandbytes`) |
 | **UI** | `gradio` |
 | **Runtime** | Google Colab (Tesla T4 GPU) |
@@ -58,7 +58,8 @@ An end-to-end **Retrieval-Augmented Generation (RAG)** chatbot built from scratc
    - Install dependencies (`pymupdf`, `sentence-transformers`, `qdrant-client`, `transformers>=4.51.0`, `accelerate`, `bitsandbytes`, `gradio`).
    - Upload your Arabic PDF guide when prompted.
    - Generate embeddings and upsert them into Qdrant.
-   - Load `Qwen3-4B-Instruct-2507` and launch the Gradio chat interface (`share=True`).
+   - Create the multilingual BM25 full-text payload index on `"text"` and optionally benchmark **Dense vs. BM25 vs. Hybrid (RRF)** via `compare_search_methods`.
+   - Load `Qwen3-4B-Instruct-2507`, run `hybrid_test_questions`, and launch the Gradio chat interface (`share=True`).
 
 ---
 
