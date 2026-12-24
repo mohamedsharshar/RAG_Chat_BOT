@@ -13,9 +13,10 @@ An end-to-end **Retrieval-Augmented Generation (RAG)** chatbot built from scratc
    - Splits each page into overlapping word-based chunks (`chunk_size=100` words, `overlap=20` words) with `page_X_chunk_Y` IDs.
 3. **Multilingual Embeddings (`BAAI/bge-m3`)**
    - Encodes chunks into 1024-dimensional normalized vectors on GPU/CPU using `sentence-transformers`.
-4. **Vector Store (`Qdrant Cloud`)**
-   - Creates a `khotwa_training_center` collection (`size=1024`, `Distance.COSINE`).
+4. **Vector Store & Hybrid Search (`Qdrant Cloud`)**
+   - Creates a `khotwa_training_center` collection (`size=1024`, `Distance.COSINE`) and a multilingual **BM25** full-text payload index (`TokenizerType.MULTILINGUAL`, `scoring=True`) on the `text` field.
    - Upserts chunk vectors with payload metadata (`chunk_id`, `page`, `text`, `source`).
+   - Combines **Dense Semantic Search** (`BGE-M3`) and **BM25 Keyword Search** (`models.TextQuery`) using **Reciprocal Rank Fusion (`models.RrfQuery`)** via `prefetch`.
 5. **Conversation Memory & Question Rewriting**
    - Extracts text cleanly from both modern Gradio block-formatted messages and legacy tuple history (`extract_message_text`, `format_history`).
    - Rewrites follow-up questions into standalone queries using `Qwen3-4B-Instruct` (`rewrite_question_with_history`) before vector retrieval.
