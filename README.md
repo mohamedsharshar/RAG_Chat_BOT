@@ -4,6 +4,20 @@ An end-to-end **Retrieval-Augmented Generation (RAG)** chatbot built from scratc
 
 ---
 
+## Demo & Screenshots
+
+### 1. PDF Upload & Indexing in Gradio
+Uploading an Arabic PDF (`دليل_RAG_المحدث_الكامل.pdf`), indexing its chunks into Qdrant Cloud, and displaying indexing stats (chunks count & Document ID):
+
+![Gradio PDF Upload and Indexing](./app1.png)
+
+### 2. Arabic Q&A with Retrieved Qdrant Sources
+Asking a question in Arabic and receiving a grounded answer with page-level source citations from Qdrant:
+
+![Gradio Arabic Chat and Sources](./app2.png)
+
+---
+
 ## Architecture & Pipeline
 
 1. **PDF Ingestion (`PyMuPDF`)**
