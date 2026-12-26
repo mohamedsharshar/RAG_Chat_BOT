@@ -24,3 +24,7 @@ venv/
 *.pdf
 *.bin
 *.safetensors
+
+# Book cover / marketing assets (keep local)
+gumroad_cover.png
+gumroad_thumbnail.png
